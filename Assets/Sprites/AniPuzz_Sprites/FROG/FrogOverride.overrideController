@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FrogOverride
+  m_Controller: {fileID: 9100000, guid: c8d4a70a2f8686a4d9dc846e1b7a4c63, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 545c9529cf45cbb46acdf478ce5c10f0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 25d8f086187271a4a9216c765d2e8960, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0e7b79f9e9d52aa43be51fcc187596bb, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4d702abf6ac7ce044b6d7b601689a0b3, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 6f5cf56e06e02fc409ae5797ea455d7c, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e60a451f48dbda5489b34244f1480da5, type: 2}
