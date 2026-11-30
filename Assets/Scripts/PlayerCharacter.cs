@@ -43,6 +43,9 @@ public class PlayerCharacter : NetworkBehaviour
 
         GetComponent<PlayerController>().speed = data.speed;
 
+        GetComponent<PlayerController>().speed = data.speed;
+        GetComponent<PlayerController>().jumpForce = data.jumpForce;
+
         for (int a = 0; a < abilities.Length; a++)
             abilities[a].enabled = (a == i);
     }

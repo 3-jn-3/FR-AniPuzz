@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using TMPro;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
 public class IPDisplay : MonoBehaviour
@@ -16,11 +17,12 @@ public class IPDisplay : MonoBehaviour
         if (nm == null) ipText.text = "No NetworkManager";
         else if (!nm.IsListening) ipText.text = "Not hosting yet";
         else if (nm.IsServer) ipText.text = "Your IP: " + GetLocalIP();
-        else   // client
+        else if (nm.IsConnectedClient)
         {
-            var utp = nm.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+            var utp = nm.GetComponent<UnityTransport>();
             ipText.text = "Connected to: " + utp.ConnectionData.Address;
         }
+        else ipText.text = "Connecting...";
     }
 
     static string GetLocalIP()
@@ -28,7 +30,7 @@ public class IPDisplay : MonoBehaviour
         try
         {
             using var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, 0);
-            s.Connect("8.8.8.8", 65530);   // nothing is sent, it just picks your network adapter
+            s.Connect("8.8.8.8", 65530);
             return ((IPEndPoint)s.LocalEndPoint).Address.ToString();
         }
         catch { return "unknown"; }

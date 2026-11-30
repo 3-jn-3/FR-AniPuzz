@@ -18,14 +18,21 @@ public class LobbyUI : MonoBehaviour
         for (int i = 0; i < animalButtons.Length; i++)
         {
             int index = i;
-            animalButtons[i].onClick.AddListener(() => lobby.ChooseAnimalRpc(index));
+            animalButtons[i].onClick.AddListener(() =>
+            {
+                var nm = NetworkManager.Singleton;
+                if (nm == null || !nm.IsConnectedClient || lobby == null || !lobby.IsSpawned)
+                    return;
+
+                lobby.ChooseAnimalRpc(index);
+            });
         }
     }
 
     void Update()
     {
         var nm = NetworkManager.Singleton;
-        bool live = nm != null && nm.IsListening && lobby.IsSpawned && lobby.Taken.Count == 4;
+        bool live = nm != null && nm.IsConnectedClient && lobby != null && lobby.IsSpawned && lobby.Taken.Count == 4;
 
         if (!live)
         {

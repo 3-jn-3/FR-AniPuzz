@@ -1,9 +1,10 @@
+using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class MainMenu : MonoBehaviour
+public class MainMenu : NetworkBehaviour
 {
     // Go to Host/Join lobby after clicking play
     public void OnPlayClicked() => SceneManager.LoadScene("Lobby");
@@ -39,5 +40,20 @@ public class MainMenu : MonoBehaviour
     public void QuitGame()
     {
         Application.Quit();
+    }
+
+    public void OnRetryClicked()
+    {
+        if (!IsSpawned) return;
+        RetryRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    void RetryRpc()
+    {
+        foreach (var p in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
+            p.GetComponent<NetworkObject>().Despawn(true);
+
+        NetworkManager.SceneManager.LoadScene(gameObject.scene.name, LoadSceneMode.Single);
     }
 }

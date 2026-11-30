@@ -15,3 +15,4 @@ MonoBehaviour:
   sprite: {fileID: -8280269834302345241, guid: d21c68b32f991d44e8d8d65611a17229, type: 3}
   speed: 5
   animator: {fileID: 22100000, guid: 3433a574fddfb084d9d5315cbc7649b4, type: 2}
+  jumpForce: 7

@@ -84,7 +84,9 @@ public class PlayerController : NetworkBehaviour
 
     void GoToSpawn()
     {
-        GetComponent<NetworkTransform>().Teleport(SpawnPos.Value, Quaternion.identity, transform.localScale);
+        var nt = GetComponent<NetworkTransform>();
+        if (nt.CanCommitToTransform)
+            nt.Teleport(SpawnPos.Value, Quaternion.identity, transform.localScale);
         rb.linearVelocity = Vector2.zero;
     }
 

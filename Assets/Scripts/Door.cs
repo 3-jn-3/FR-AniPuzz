@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class Door : MonoBehaviour
+public class Door : NetworkBehaviour
 {
-    [SerializeField] string nextScene = "Level2";
+    [SerializeField] GameObject successPanel;
     [SerializeField] bool requireAllPlayers = true;
 
     readonly HashSet<ulong> inside = new HashSet<ulong>();
@@ -40,21 +41,37 @@ public class Door : MonoBehaviour
 
         loading = true;
 
-        // remove the old players so the next level's LevelSpawner can spawn fresh ones
+        ShowSuccessRpc();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    void ShowSuccessRpc()
+    {
+        successPanel.SetActive(true);
+        PlayerController.LocalPaused = true;   // optional: stops everyone's input while the panel is up
+    }
+
+    public void OnContinueClicked()
+    {
+        var nm = NetworkManager.Singleton;
+        if (!nm.IsServer) return;
+
+        // unlock the next level, based on the current scene's name (Level1 -> 2, Level2 -> 3, ...)
+        string digits = new string(SceneManager.GetActiveScene().name.Where(char.IsDigit).ToArray());
+        if (int.TryParse(digits, out int current))
+        {
+            int next = current + 1;
+            if (next > PlayerPrefs.GetInt("UnlockedLevel", 1))
+            {
+                PlayerPrefs.SetInt("UnlockedLevel", next);
+                PlayerPrefs.Save();
+            }
+        }
+
         foreach (var p in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
             p.GetComponent<NetworkObject>().Despawn(true);
 
-        nm.SceneManager.LoadScene(nextScene, LoadSceneMode.Single);
-    }
-
-    void UnlockNewLevel()
-    {
-        if(SceneManager.GetActiveScene().buildIndex >= PlayerPrefs.GetInt("ReachedIndex"))
-        {
-            PlayerPrefs.SetInt("ReachedIndex", SceneManager.GetActiveScene().buildIndex + 1);
-            PlayerPrefs.SetInt("UnlockedLevels", PlayerPrefs.GetInt("UnlockedLevel", 1) + 1);
-            PlayerPrefs.Save();
-        }
+        nm.SceneManager.LoadScene("LevelMenu", LoadSceneMode.Single);
     }
 
 }
